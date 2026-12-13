@@ -1,5 +1,10 @@
 # The public repo plan
 
+Done 2026-12-13: public as `ChromeQ/rapt-laser-keg-display`, one commit (`2eb4450`)
+with the same tree as the old repo's `master`. The laptop and the Pi work from it, and
+the old repo is archived. This plan isn't edited again: anything in "Not in this
+work" gets its own plan when picked up.
+
 ## Goal
 
 Share the whole project as a public repo, `ChromeQ/rapt-laser-keg-display`, for
@@ -227,10 +232,39 @@ or this plan. Only names and counts are shown.
    step 6, which can't be undone.
    - Pulling `master` deletes the laptop's `config/lasers.json`, as git stops
      tracking it. I put it back from the commit before.
+
+   Done 2026-12-13. You merged pull request #13 through me and said to go on with the
+   rest of the plan, so that was your yes to step 6.
+   - `master`'s tree is exactly the reviewed branch's: `914f2c04c2797ae0b09633b2e6aa811e45fe0d7d`.
+   - Checks 1 and 4 found nothing, the laptop's `config/lasers.json` was put back, and
+     check 3's hits were the same as on the branch.
+   - Check 2 wasn't run again on the Pi. Nothing added since it ran has the shape of
+     the Pi's values: no addresses, IDs, hashes or long tokens beyond the made-up
+     captures.
 6. **Going public,** including the fresh clone.
+
+   Done 2026-12-13:
+   - Commit `2eb4450`, with no parent and decision 6's name and email. GitHub's copy
+     has the same tree hash.
+   - The description, the topics, and the wiki off as in the old repo.
+   - The `master` ruleset (pull requests only, no force pushes, no deleting) and
+     secret scanning with push protection. GitHub's scan found nothing.
+   - A fresh clone, logged out, passed `pnpm install`, `pnpm test` (763 tests) and
+     the native firmware tests (177).
 7. **The laptop moves over.**
+
+   Done 2026-12-13. Its remote is the new repo and its `master` is on `2eb4450`.
+   Nothing on disk changed. Its old branch was deleted, so no old history can be
+   pushed to the new repo by mistake.
 8. **The Pi moves over.** You run the commands.
+
+   Done 2026-12-13. The https remote, a fetch and a reset onto `2eb4450`, and its four
+   old branches deleted. `sudo pi/setup.sh --check` passed everything, and nothing
+   restarted.
 9. **The old repo is archived and the deploy key removed.** I ask you first.
+
+   Done 2026-12-13, as part of your go-ahead. The deploy key is gone from GitHub and
+   from the Pi's `~/.ssh`, and `ChromeQ/davbar` is archived, read-only and private.
 10. **Your checks:**
     - The new repo in a private browser window, logged out: the README with its
       parts and wiring, and the licence.
