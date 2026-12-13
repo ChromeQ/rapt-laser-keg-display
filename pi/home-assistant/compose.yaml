@@ -1,0 +1,28 @@
+# Home Assistant on the Pi, with DavBar's sentences and actions mounted from this
+# clone (pi/README.md). From this folder:
+#
+#   docker compose up --detach
+#
+# Its own state stays in /opt/homeassistant/config: configuration.yaml,
+# secrets.yaml, what the UI set up, and its database.
+#
+# The project keeps its name from /opt/homeassistant, so Docker sees the same
+# container.
+name: homeassistant
+
+services:
+  homeassistant:
+    container_name: homeassistant
+    image: ghcr.io/home-assistant/home-assistant:stable
+    network_mode: host
+    environment:
+      TZ: Australia/Melbourne
+    volumes:
+      - /opt/homeassistant/config:/config
+      - /etc/localtime:/etc/localtime:ro
+      # DavBar's files, read-only, over Home Assistant's own folder. Folders,
+      # not single files: Git replaces a file when it changes it, and a mount of
+      # one file would keep showing the old one.
+      - ./custom_sentences:/config/custom_sentences:ro
+      - ./packages:/config/packages:ro
+    restart: unless-stopped

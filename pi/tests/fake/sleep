@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# No waiting in pi/tests/run.sh
+:

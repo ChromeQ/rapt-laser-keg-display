@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# A pretend systemctl for pi/tests/run.sh
+printf 'systemctl %s\n' "$*" >> "$STATE/log"
+case $1 in
+  is-active) [[ -f $STATE/active-${3%.service} ]] ;;
+  cat) [[ -f $STATE/unit-${2%.service} ]] ;;
+  enable)
+    shift
+    [[ $1 == --now ]] && shift
+    for unit in "$@"; do touch "$STATE/active-${unit%.service}"; done
+    ;;
+  list-timers) ;;
+  *) exit 1 ;;
+esac

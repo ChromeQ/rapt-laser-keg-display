@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# A pretend snap for pi/tests/run.sh: docker is a snap only if the test says so
+printf 'snap %s\n' "$*" >> "$STATE/log"
+[[ $1 == list && $2 == docker && -f $STATE/snap-docker ]]

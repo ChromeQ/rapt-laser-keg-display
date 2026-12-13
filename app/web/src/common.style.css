@@ -1,0 +1,97 @@
+/* Roboto, trimmed to weights 400-700 and the characters the pages use by
+   app/scripts/fonts-subset.ts, and built into each page, so the setup page has it
+   on a phone with no internet. Licensed under the SIL Open Font License. */
+@font-face {
+  font-family: 'Roboto';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: block;
+  src: url('./fonts/roboto.woff2') format('woff2');
+}
+
+:root {
+  color: #1a1a17;
+  background: #e7e4dc;
+  font-family: 'Roboto', sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --ink: #1a1a17;
+  --muted: #77766e;
+  --paper: #f6f4ee;
+  --line: #cfccc2;
+  --accent: #ef2d56;
+  --accent-hover: #f25576;
+  --green: #237455;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0) 240px),
+    repeating-linear-gradient(90deg, transparent 0 79px, rgba(31, 30, 25, 0.035) 80px), #e7e4dc;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+label,
+select,
+input[type='color'] {
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+label:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 0;
+  font-size: clamp(1.65rem, 3vw, 2.45rem);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.eyebrow {
+  margin: 0 0 5px;
+  color: var(--accent);
+  font-size: 2.5rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+/* Which tap this is, beside each page's heading. Roboto's line height leaves much
+   more room above the capitals than below the "p" of "Tap", so the line is cut to
+   1 and the room goes below, centring the letters from the top of the "T" to the
+   bottom of the "p" at the same height. */
+.tap-badge {
+  display: inline-block;
+  padding: 0.03em 12px 0.15em;
+  line-height: 1;
+  border-radius: 4px;
+  color: var(--paper);
+  background: var(--ink);
+  font-weight: 700;
+  white-space: nowrap;
+}

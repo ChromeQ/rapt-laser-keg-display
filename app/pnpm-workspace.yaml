@@ -1,0 +1,32 @@
+packages:
+  - rapt-laser
+  - spectra6
+  - voice-service
+  - web
+
+allowBuilds:
+  esbuild: true
+
+catalog:
+  "@eslint/css": 2.0.1
+  "@eslint/js": 10.0.1
+  "@tsconfig/node26": 26.0.1
+  "@types/node": 26.6.6
+  eslint: 10.14.0
+  eslint-config-prettier: 10.1.8
+  eslint-plugin-prettier: 5.5.7
+  globals: 17.14.0
+  prettier: 3.9.10
+  sharp: 0.35.5
+  tsx: 4.23.15
+  typescript-eslint: 8.72.2
+  vitest: 5.1.0
+
+catalogs:
+  typescript:
+    typescript: 'npm:@typescript/typescript6@6.0.2'
+    '@typescript/native': 'npm:typescript@7.0.2'
+
+minimumReleaseAge: 0
+
+saveExact: true

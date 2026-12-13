@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# A pretend dpkg for pi/tests/run.sh: the Pi's architecture
+printf 'dpkg %s\n' "$*" >> "$STATE/log"
+# The Pi's architecture: arm64, unless a test says otherwise
+if [[ $1 == --print-architecture ]]; then cat "$STATE/arch" 2> /dev/null || echo arm64; fi

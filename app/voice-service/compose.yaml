@@ -1,0 +1,44 @@
+# The voice service on the Raspberry Pi (docs/voice-service.md), next to Home
+# Assistant. From this folder, with voice-service.env made from
+# voice-service.env.example:
+#
+#   docker compose up --build --detach
+#
+# It listens on 127.0.0.1:8787 only, for Home Assistant on the same Pi.
+services:
+  voice-service:
+    image: davbar-voice-service
+    build:
+      # The repo root, as config/ is outside app/
+      context: ../..
+      dockerfile: app/voice-service/Dockerfile
+      # Builds on the Pi's bridge network can't download anything.
+      network: host
+    # The Pi's own network, to reach the taps and KegLand; the service always
+    # listens on 127.0.0.1 only, so nothing else on the network can reach it.
+    network_mode: host
+    # VOICE_SERVICE_TOKEN: never committed (.gitignore), and only for its owner
+    # to read (chmod 600)
+    env_file: voice-service.env
+    environment:
+      # The date on Keg empty and Keg ready
+      TZ: Australia/Melbourne
+    volumes:
+      # The taps' .local names, through the Pi's Avahi
+      - /run/avahi-daemon/socket:/run/avahi-daemon/socket
+    user: node
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # The image's own health check (Dockerfile) asks GET /health.
+    restart: unless-stopped
+    # It keeps no state, and its log stays small on the Pi's SD card.
+    logging:
+      driver: json-file
+      options:
+        max-size: 1m
+        max-file: '3'

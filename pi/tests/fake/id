@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# A pretend id for pi/tests/run.sh: root, unless the test says otherwise
+case ${1-} in
+  -u) cat "$STATE/uid" 2> /dev/null || echo 0 ;;
+  -nG) cat "$STATE/groups" ;;
+  *) exec /usr/bin/id "$@" ;;
+esac

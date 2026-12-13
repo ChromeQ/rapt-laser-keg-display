@@ -1,0 +1,40 @@
+{
+  "extends": "@tsconfig/node26/tsconfig.json",
+
+  // Visit https://aka.ms/tsconfig to read more about this file
+  "compilerOptions": {
+    // The service shares the web app's drawing code (app/web/src), whose imports
+    // have no file extensions, as a bundler takes them. So it's checked as bundled
+    // code too: esbuild bundles it for the container, and tsx and Vitest run it in
+    // development.
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "target": "esnext",
+
+    // DOM is only for the types in the shared drawing code, such as
+    // CanvasRenderingContext2D. The service never uses the browser's globals:
+    // ESLint forbids them in its own code (eslint.config.ts), and the tests
+    // check they're undefined while it draws.
+    "lib": ["esnext", "DOM"],
+    "types": ["node"],
+    "noEmit": true,
+
+    // As strict as the web app (app/web/tsconfig.json), whose files this checks
+    // too; its code doesn't take exactOptionalPropertyTypes or
+    // noPropertyAccessFromIndexSignature.
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitReturns": true,
+    "noImplicitOverride": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "noUncheckedSideEffectImports": true,
+    "moduleDetection": "force",
+    "skipLibCheck": true
+  },
+  "include": ["src", "scripts", "tests", "vitest.config.ts"]
+}

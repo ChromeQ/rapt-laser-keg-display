@@ -1,0 +1,5 @@
+[
+  { "number": 1, "address": "CA:FE:00:00:00:01" },
+  { "number": 2, "address": "CA:FE:00:00:00:02" },
+  { "number": 3, "address": "CA:FE:00:00:00:03" }
+]

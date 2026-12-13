@@ -1,0 +1,12 @@
+{
+  "brandName": "DavBar",
+  "deviceName": "Tap 3",
+  "deviceId": "tap3",
+  "hostname": "davbar",
+  "remotePort": 2726,
+  "fit": {
+    "shiftX": 0,
+    "shiftY": -4,
+    "bottomSlant": 0
+  }
+}

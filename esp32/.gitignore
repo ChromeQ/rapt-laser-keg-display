@@ -1,0 +1,9 @@
+# VSCode
+.vscode/*
+!.vscode/extensions.json
+
+# PlatformIO
+.pio
+
+# Uploaded firmware builds, kept to read crash details (pnpm device:crash)
+builds/

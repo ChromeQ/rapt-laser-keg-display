@@ -1,0 +1,10 @@
+# VSCode
+.vscode/*
+!.vscode/extensions.json
+
+node_modules/
+config/secrets.json
+config/lasers.json
+
+# Screenshots and logs from browser checks with Playwright
+.playwright-mcp/

@@ -1,0 +1,45 @@
+{
+  "name": "@chromeq/davbar-voice-service",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The voice service for the DavBar Keg Display project: Home Assistant asks it to change a tap's screen",
+  "type": "module",
+  "author": "ChromeQ",
+  "scripts": {
+    "bundle": "tsx scripts/bundle.ts",
+    "compile": "tsc --noEmit",
+    "dev": "node --env-file-if-exists=.env --import tsx src/main.ts",
+    "dev:library": "tsx scripts/dev-library.ts",
+    "dev:search": "tsx scripts/dev-search.ts",
+    "dev:show": "tsx scripts/dev-show.ts",
+    "lint": "eslint .",
+    "lint:fix": "eslint --fix .",
+    "samples": "tsx scripts/samples.ts",
+    "test": "vitest run",
+    "outdated": "pnpm outdated -r --filter \"$npm_package_name*\" || true"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "sharp": "catalog:"
+  },
+  "devDependencies": {
+    "@chromeq/davbar-spectra6": "workspace:*",
+    "@chromeq/davbar-web": "workspace:*",
+    "@eslint/js": "catalog:",
+    "@fontsource/roboto": "5.3.0",
+    "@tsconfig/node26": "catalog:",
+    "@types/node": "catalog:",
+    "@typescript/native": "catalog:typescript",
+    "davbar-keg-display": "workspace:*",
+    "esbuild": "0.28.2",
+    "eslint": "catalog:",
+    "eslint-config-prettier": "catalog:",
+    "eslint-plugin-prettier": "catalog:",
+    "globals": "catalog:",
+    "prettier": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:typescript",
+    "typescript-eslint": "catalog:",
+    "vitest": "catalog:"
+  }
+}

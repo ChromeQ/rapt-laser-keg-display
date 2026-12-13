@@ -1,0 +1,30 @@
+# Whisper, the speech-to-text Home Assistant's Assist uses
+# (docs/voice-service.md#whisper). From this folder on the Pi:
+#
+#   docker compose up --detach
+#
+# It listens on 127.0.0.1:10300 only, for Home Assistant on the same Pi.
+# The project keeps its name from /opt/whisper, so its model volume
+# (whisper_whisper-data) is the same one.
+name: whisper
+
+services:
+  whisper:
+    image: rhasspy/wyoming-whisper@sha256:ac3fdbdb4d6d7c5899634a63cfe4bac78634d27c7a1b061b2bb5d8f1054853b5
+    command: --uri tcp://127.0.0.1:10300 --model base-int8 --language en
+    network_mode: host
+    environment:
+      # The time zone its programs see (pi/README.md#time-zone)
+      TZ: Australia/Melbourne
+    volumes:
+      - whisper-data:/data
+    restart: unless-stopped
+    # A small log for the SD card, as the voice service's
+    logging:
+      driver: json-file
+      options:
+        max-size: 1m
+        max-file: '3'
+
+volumes:
+  whisper-data:

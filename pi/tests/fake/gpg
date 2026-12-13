@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# A pretend gpg for pi/tests/run.sh: --show-keys gives Docker's real fingerprint
+# for the key the pretend curl downloads, and another for any other
+printf 'gpg %s\n' "$*" >> "$STATE/log"
+file=${*: -1}
+if [[ $(cat "$file") == "DOCKER'S KEY" ]]; then
+  fingerprint=9DC858229FC7DD38854AE2D88D81803C0EBFCD88
+else
+  fingerprint=0123456789ABCDEF0123456789ABCDEF01234567
+fi
+printf 'pub:-:4096:1:%s:1487788586:::-:::scESA::::::23::0:\n' "${fingerprint: -16}"
+printf 'fpr:::::::::%s:\n' "$fingerprint"
+printf 'uid:-::::1487792064::0000:::Docker Release (CE deb) <docker@docker.com>::::::::::0:\n'
+printf 'sub:-:4096:1:7EA0A9C3F273FCD8:1487788586::::::s::::::23:\n'
+printf 'fpr:::::::::D3306A018370199E527AE7997EA0A9C3F273FCD8:\n'

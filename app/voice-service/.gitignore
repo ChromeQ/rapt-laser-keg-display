@@ -1,0 +1,6 @@
+dist/
+out/
+# VOICE_SERVICE_TOKEN for pnpm dev
+.env
+# The token on the Pi (voice-service.env.example)
+voice-service.env

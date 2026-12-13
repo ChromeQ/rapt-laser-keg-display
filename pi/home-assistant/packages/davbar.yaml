@@ -1,0 +1,75 @@
+# DavBar's actions for Home Assistant (docs/voice-service.md#the-actions): each
+# sentence's intent asks the voice service to change a tap's screen, and says its
+# answer. Mounted into Home Assistant from the Pi's clone, and read as a package
+# (pi/README.md). Home Assistant reads these only when it starts: after a change,
+# Developer tools > YAML > Check configuration, then Restart.
+#
+# The token is in Home Assistant's own secrets.yaml, never here.
+rest_command:
+  davbar_show:
+    url: "http://127.0.0.1:8787/show"
+    method: post
+    headers:
+      authorization: !secret davbar_voice_service_authorization
+    content_type: "application/json"
+    payload: "{{ request | to_json }}"
+    timeout: 60
+
+intent_script:
+  DavbarKegState:
+    action:
+      - action: rest_command.davbar_show
+        data:
+          request:
+            tap: "{{ tap }}"
+            action: keg-state
+            state: "{{ keg_state }}"
+            date: "{{ date | default('today') }}"
+        response_variable: result
+      - stop: ""
+        response_variable: result
+    speech:
+      text: "{{ action_response['content']['speech'] }}"
+  DavbarBeer:
+    action:
+      - action: rest_command.davbar_show
+        data:
+          request:
+            tap: "{{ tap }}"
+            action: beer
+            source: kegland
+            query: "{{ beer }}"
+            # Empty when no ABV was said.
+            abv: "{{ abv | default('') }}"
+        response_variable: result
+      - stop: ""
+        response_variable: result
+    speech:
+      text: "{{ action_response['content']['speech'] }}"
+  DavbarLibraryBeer:
+    action:
+      - action: rest_command.davbar_show
+        data:
+          request:
+            tap: "{{ tap }}"
+            action: library
+            query: "{{ beer }}"
+            abv: "{{ abv | default('') }}"
+        response_variable: result
+      - stop: ""
+        response_variable: result
+    speech:
+      text: "{{ action_response['content']['speech'] }}"
+  DavbarAbv:
+    action:
+      - action: rest_command.davbar_show
+        data:
+          request:
+            tap: "{{ tap }}"
+            action: abv
+            abv: "{{ abv }}"
+        response_variable: result
+      - stop: ""
+        response_variable: result
+    speech:
+      text: "{{ action_response['content']['speech'] }}"

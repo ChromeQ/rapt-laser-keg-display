@@ -1,0 +1,40 @@
+# Caddy, the proxy that reaches Home Assistant and the taps from outside the
+# house (docs/web-app.md#away-from-home). pi/setup.sh starts it. By hand, from
+# this folder on the Pi, with /opt/caddy/.env made from caddy.env.example:
+#
+#   sudo docker compose up --build --detach
+#
+# Its commands need sudo, as Compose reads /opt/caddy/.env, which only root can
+# read.
+# The project keeps its name from /opt/caddy, so Docker sees the same container.
+name: caddy
+
+services:
+  caddy:
+    container_name: caddy
+    build:
+      context: .
+      # Builds on the Pi's bridge network can't download anything.
+      network: host
+    image: caddy-duckdns:local
+    # Ports 2723 to 2726 on the Pi itself, and the taps on the home network
+    network_mode: host
+    # The DuckDNS token, the home's name, the taps' addresses and the login:
+    # never committed, and only for root to read
+    env_file:
+      - /opt/caddy/.env
+    environment:
+      # The time zone its programs see (pi/README.md#time-zone)
+      TZ: Australia/Melbourne
+    volumes:
+      # The Caddyfile, read-only. A folder, not the file: Git replaces a file
+      # when it changes it, and a mount of one file would keep showing the old
+      # one.
+      - ./etc:/etc/caddy:ro
+      # Its certificates and account, kept on the Pi
+      - /opt/caddy/data:/data
+      - /opt/caddy/config:/config
+      # The Pi's time zone data, for TZ above: Caddy's image has none, and
+      # without it TZ is quietly ignored, leaving UTC
+      - /usr/share/zoneinfo:/usr/share/zoneinfo:ro
+    restart: unless-stopped

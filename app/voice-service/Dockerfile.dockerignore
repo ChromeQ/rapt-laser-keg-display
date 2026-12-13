@@ -1,0 +1,21 @@
+# What the image's build may see, from the repo root (its build context): the
+# workspace's manifests, the code the service is built from, and the tap profiles
+# and keg lines. Nothing else, so never config/secrets.json or a token file.
+*
+!app/package.json
+!app/pnpm-lock.yaml
+!app/pnpm-workspace.yaml
+!app/scripts/
+!app/rapt-laser/package.json
+!app/spectra6/
+!app/web/
+!app/voice-service/
+!config/tap-*.json
+!config/keg-lines.json
+
+# Each machine's own, or made by a build
+**/node_modules
+**/dist
+**/out
+app/voice-service/.env
+app/voice-service/voice-service.env

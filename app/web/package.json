@@ -1,0 +1,52 @@
+{
+  "name": "@chromeq/davbar-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The upload and preview web-app for the DavBar Keg Display project",
+  "main": "src/index.js",
+  "exports": {
+    "./keg-states": "./src/keg-states.ts",
+    "./library": "./src/library.ts",
+    "./picture-source": "./src/picture-source.ts",
+    "./screen": "./src/screen.ts",
+    "./text-lines": "./src/text-lines.ts",
+    "./fonts/*": "./src/fonts/*"
+  },
+  "type": "module",
+  "author": "ChromeQ",
+  "scripts": {
+    "build": "tsc && vite build --mode app && vite build --mode connect",
+    "dev": "vite",
+    "lint": "eslint .",
+    "lint:fix": "eslint --fix .",
+    "prepreview": "pnpm run build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "outdated": "pnpm outdated -r --filter \"$npm_package_name*\" || true"
+  },
+  "dependencies": {
+    "@chromeq/davbar-spectra6": "workspace:*",
+    "lucide-react": "1.71.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@eslint/css": "catalog:",
+    "@eslint/js": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@typescript/native": "catalog:typescript",
+    "@vitejs/plugin-react": "6.3.0",
+    "eslint": "catalog:",
+    "eslint-config-prettier": "catalog:",
+    "eslint-plugin-prettier": "catalog:",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "catalog:",
+    "prettier": "catalog:",
+    "typescript": "catalog:typescript",
+    "typescript-eslint": "catalog:",
+    "vite": "8.3.7",
+    "vitest": "catalog:"
+  }
+}

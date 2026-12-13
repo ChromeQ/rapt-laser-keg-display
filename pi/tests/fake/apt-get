@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# A pretend apt-get for pi/tests/run.sh: "installs" by marking packages in $STATE
+printf 'apt-get %s\n' "$*" >> "$STATE/log"
+words=()
+while (( $# )); do
+  case $1 in
+    -o) shift ;;
+    -*) ;;
+    *) words+=("$1") ;;
+  esac
+  shift
+done
+if [[ ${words[0]} == install ]]; then
+  # Docker's packages come only from Docker's own source
+  if [[ " ${words[*]} " == *" docker-"* || " ${words[*]} " == *" containerd.io "* ]] &&
+    ! grep -rqsF download.docker.com "$DAVBAR_SETUP_ROOT/etc/apt/sources.list.d"; then
+    echo "E: Unable to locate package ${words[1]}" >&2
+    exit 100
+  fi
+  for package in "${words[@]:1}"; do
+    case $package in
+      docker-ce) touch "$STATE/installed-docker" "$STATE/active-docker" ;;
+      docker-compose-plugin) touch "$STATE/compose" ;;
+      docker-buildx-plugin) touch "$STATE/buildx" ;;
+      avahi-daemon) touch "$STATE/unit-avahi-daemon" "$STATE/active-avahi-daemon" ;;
+    esac
+  done
+fi

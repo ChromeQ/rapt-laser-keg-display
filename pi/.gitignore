@@ -1,0 +1,3 @@
+# Secrets stay on the Pi, never in the repo
+.env
+secrets.yaml

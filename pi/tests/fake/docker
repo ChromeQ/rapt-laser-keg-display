@@ -1,0 +1,138 @@
+#!/usr/bin/env bash
+# A pretend docker, and docker compose, for pi/tests/run.sh. It answers from
+# $STATE, keeps each service's state in $STATE/svc, and records each call in
+# $STATE/log. Containers are "id-<folder>", such as id-whisper.
+set -u
+printf 'docker %s\n' "$*" >> "$STATE/log"
+[[ -f $STATE/installed-docker ]] || exit 127
+
+# The settings hash Compose would give: the env file's, for the two services
+# that have one, so changing it means recreating them, as with Compose
+want_hash() {
+  local dir=$1 project=$2
+  case $project in
+    voice-service)
+      # A test can have the hash miss the env file, to check the script doesn't rely on it
+      if [[ -f $STATE/hash-ignores-env ]]; then echo hash-1; else sha256sum < "$dir/voice-service.env" 2> /dev/null | cut -c1-12; fi
+      ;;
+    caddy) sha256sum < "$DAVBAR_SETUP_ROOT/opt/caddy/.env" 2> /dev/null | cut -c1-12 ;;
+    *) cat "$STATE/svc/$project.want" 2> /dev/null || echo hash-1 ;;
+  esac
+}
+
+# A new Home Assistant makes its configuration as it starts
+ha_first_start() {
+  local config=$DAVBAR_SETUP_ROOT/opt/homeassistant/config
+  mkdir -p "$config"
+  if [[ ! -f $config/configuration.yaml ]]; then
+    printf '%s\n' '# Loads default set of integrations. Do not remove.' 'default_config:' '' \
+      'automation: !include automations.yaml' 'script: !include scripts.yaml' > "$config/configuration.yaml"
+    printf '%s\n' '# Use this file to store secrets' 'some_password: welcome' > "$config/secrets.yaml"
+  fi
+}
+
+# Caddy's adapted Caddyfile, from the pretend /opt/caddy/.env
+adapt() {
+  python3 - "$DAVBAR_SETUP_ROOT/opt/caddy/.env" "$STATE" << 'PY'
+import json, os, sys
+env = {}
+for line in open(sys.argv[1]):
+    if "=" in line and not line.startswith("#"):
+        name, value = line.rstrip("\n").split("=", 1)
+        env[name] = value.strip("'")
+home = env.get("DAVBAR_HOME_NAME", "")
+unlogged = os.path.exists(os.path.join(sys.argv[2], "adapt-unlogged"))
+
+def site(port, handlers):
+    return {"listen": [":%d" % port], "routes": [{"match": [{"host": [home]}],
+            "handle": [{"handler": "subroute", "routes": [{"handle": handlers}]}], "terminal": True}]}
+
+servers = {"srv0": site(2723, [{"handler": "reverse_proxy", "upstreams": [{"dial": "127.0.0.1:8123"}]}])}
+for i, n in enumerate("123"):
+    address = env.get("DAVBAR_TAP%s_ADDRESS" % n, "")
+    proxy = {"handler": "reverse_proxy", "upstreams": [{"dial": address if ":" in address else address + ":80"}]}
+    if not (unlogged and n == "3"):
+        proxy["headers"] = {"request": {"delete": ["Authorization"]}}
+    login = {"handler": "authentication", "providers": {"http_basic": {"accounts": [
+        {"username": env.get("DAVBAR_TAPS_LOGIN", ""), "password": env.get("DAVBAR_TAPS_PASSWORD_HASH", "")}]}}}
+    servers["srv%d" % (i + 1)] = site(2724 + i, [login, proxy])
+print(json.dumps({"apps": {"http": {"servers": servers}}}))
+PY
+}
+
+compose() {
+  if [[ $1 == version ]]; then
+    [[ -f $STATE/compose ]] || exit 1
+    echo 2.40.3
+    exit 0
+  fi
+  [[ -f $STATE/compose ]] || exit 1
+  [[ $1 == -f ]] || { echo "fake docker compose: expected -f" >&2; exit 1; }
+  local dir project svc cmd
+  dir=$(dirname "$2")
+  project=$(basename "$dir")
+  svc=$STATE/svc/$project
+  shift 2
+  cmd=$1
+  shift
+  case $cmd in
+    ps) if [[ -f $svc.running ]]; then echo "id-$project"; fi ;;
+    config) echo "$2 $(want_hash "$dir" "$project")" ;;
+    up)
+      if [[ $project == home-assistant ]]; then ha_first_start; fi
+      if [[ $project == caddy ]]; then touch "$STATE/image-caddy-duckdns"; fi
+      touch "$svc.running"
+      echo "$dir" > "$svc.wd"
+      want_hash "$dir" "$project" > "$svc.have"
+      ;;
+    restart) ;;
+    build) touch "$STATE/image-caddy-duckdns" ;;
+    run)
+      case " $* " in
+        *" hash-password "*)
+          local password
+          IFS= read -r password || true
+          [[ -n $password ]] || exit 1
+          # shellcheck disable=SC2016  # a bcrypt hash's literal $
+          printf '$2a$14$%s\n' "$(printf '%s' "$password" | sha256sum | cut -c1-53)"
+          ;;
+        *" adapt "*) adapt ;;
+        *" check_config "*)
+          echo "Testing configuration at /config"
+          if [[ -f $STATE/ha-check-fails ]]; then
+            echo "Failed config"
+            exit 1
+          fi
+          ;;
+        *) exit 1 ;;
+      esac
+      ;;
+    *) echo "fake docker compose: unexpected: $cmd" >&2; exit 1 ;;
+  esac
+}
+
+case $1 in
+  --version) echo "Docker version 29.1.3, build fake" ;;
+  info) [[ -f $STATE/active-docker ]] ;;
+  version) echo 29.1.3 ;;
+  buildx) [[ -f $STATE/buildx ]] ;;
+  image) [[ $2 == inspect && -f $STATE/image-${3%%:*} ]] ;;
+  inspect)
+    svc=$STATE/svc/${4#id-}
+    [[ -f $svc.running ]] || exit 1
+    case $3 in
+      *config-hash*) cat "$svc.have" ;;
+      *working_dir*) cat "$svc.wd" ;;
+      *Health*)
+        if [[ -f $svc.health ]]; then
+          cat "$svc.health"
+        else
+          case ${4#id-} in voice-service | whisper) echo healthy ;; *) echo none ;; esac
+        fi
+        ;;
+    esac
+    ;;
+  exec) [[ -f $STATE/svc/${2#id-}.running && ! -f $STATE/no-mounts ]] ;;
+  compose) shift; compose "$@" ;;
+  *) echo "fake docker: unexpected: $*" >&2; exit 1 ;;
+esac

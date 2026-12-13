@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# A pretend usermod for pi/tests/run.sh: only -aG docker <user>
+printf 'usermod %s\n' "$*" >> "$STATE/log"
+[[ $1 == -aG && $2 == docker ]] && printf '%s docker\n' "$(cat "$STATE/groups")" > "$STATE/groups"

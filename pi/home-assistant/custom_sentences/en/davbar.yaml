@@ -1,0 +1,91 @@
+# DavBar's sentences for Home Assistant's Assist (docs/voice-service.md#the-sentences).
+# Mounted into Home Assistant from the Pi's clone (pi/README.md). After a change,
+# Developer tools > Actions > Conversation: Reload loads them, with no restart.
+language: "en"
+intents:
+  DavbarKegState:
+    data:
+      - sentences:
+          - "(update|set) <tap_word> {tap} [with|to] [the] {keg_state} [screen]"
+          - "show [the] {keg_state} [screen] on <tap_word> {tap}"
+          - "<tap_word> {tap} [is|just] {keg_state} [it]"
+      - sentences:
+          - "(update|set) <tap_word> {tap} [with|to] [the] {keg_state} [screen] [from] yesterday"
+          - "<tap_word> {tap} [was] {keg_state} yesterday"
+        slots:
+          date: "yesterday"
+  DavbarBeer:
+    data:
+      - sentences:
+          - "(update|set) <tap_word> {tap} (with|to) {beer} from [the] <kegland>"
+          - "(show|put) {beer} from [the] <kegland> on <tap_word> {tap}"
+          - "(update|set) <tap_word> {tap} (with|to) {beer} from [the] <kegland> at {abv}"
+          - "(show|put) {beer} from [the] <kegland> on <tap_word> {tap} at {abv}"
+  DavbarLibraryBeer:
+    data:
+      - sentences:
+          - "(update|set) <tap_word> {tap} (with|to) {beer} from [the] library"
+          - "(show|put) {beer} from [the] library on <tap_word> {tap}"
+          - "(update|set) <tap_word> {tap} (with|to) {beer} from [the] library at {abv}"
+          - "(show|put) {beer} from [the] library on <tap_word> {tap} at {abv}"
+  DavbarAbv:
+    data:
+      - sentences:
+          - "(set|update|change) [the] <abv_word> (on|of|for) <tap_word> {tap} to {abv}"
+          - "(set|update|change) <tap_word> {tap} [the] <abv_word> to {abv}"
+          - "<tap_word> {tap} is [now] {abv} <abv_word>"
+          # Just the number, "percent" and "ABV" optional: a number, not a
+          # wildcard, so it never takes over a beer sentence.
+          - "(set|update|change) <tap_word> {tap} to {abv_number:abv} [(%|percent|per cent)] [<abv_word>]"
+
+expansion_rules:
+  # Whisper writes ABV as said: "ABV", "A B V" or "A.B.V.", or the word.
+  abv_word: "(abv|a b v|a.b.v.|a.b.v|alcohol)"
+  # KegLand as Whisper writes it: "Kegland", or often "Kigland", and either as
+  # two words.
+  kegland: "(kegland|keg land|kigland|kig land)"
+  # "Tap" as Whisper writes it: often "tab", and either with an s.
+  tap_word: "(tap|tab|taps|tabs)"
+
+lists:
+  tap:
+    values:
+      - in: "1"
+        out: "tap1"
+      - in: "one"
+        out: "tap1"
+      - in: "2"
+        out: "tap2"
+      - in: "two"
+        out: "tap2"
+      - in: "3"
+        out: "tap3"
+      - in: "three"
+        out: "tap3"
+  keg_state:
+    values:
+      - in: "kicked"
+        out: "empty"
+      - in: "died"
+        out: "empty"
+      - in: "empty"
+        out: "empty"
+      - in: "keg empty"
+        out: "empty"
+      - in: "ready"
+        out: "ready"
+      - in: "keg ready"
+        out: "ready"
+      - in: "cleaned"
+        out: "ready"
+  beer:
+    wildcard: true
+  abv:
+    wildcard: true
+  # 0 to 100 in tenths, as digits ("5.2", "5,2") or words ("five point two").
+  # Above 20 still matches, so the voice service can say it isn't an ABV.
+  abv_number:
+    range:
+      from: 0
+      to: 100
+      fractions: tenths

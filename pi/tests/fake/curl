@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# A pretend curl for pi/tests/run.sh: prints the status code a service would give
+printf 'curl %s\n' "$*" >> "$STATE/log"
+
+# Docker's signing key, written to the file after -o
+if [[ " $* " == *" https://download.docker.com/linux/debian/gpg "* ]]; then
+  [[ -f $STATE/docker-unreachable ]] && exit 6
+  while (( $# )); do
+    if [[ $1 == -o ]]; then out=$2; fi
+    shift
+  done
+  if [[ -f $STATE/docker-key-wrong ]]; then echo 'SOMEONE ELSE'"'"'S KEY'; else echo "DOCKER'S KEY"; fi > "$out"
+  exit 0
+fi
+
+url=${*: -1}
+code=000
+case $url in
+  http://127.0.0.1:8123/*) [[ -f $STATE/svc/home-assistant.running ]] && code=200 ;;
+  https://*:2723/) [[ -f $STATE/svc/caddy.running ]] && code=200 ;;
+  https://*:2724/ | https://*:2725/ | https://*:2726/) [[ -f $STATE/svc/caddy.running ]] && code=401 ;;
+esac
+if [[ $url == https://* && -f $STATE/ports-broken ]]; then code=502; fi
+printf '%s' "$code"
+[[ $code != 000 ]]

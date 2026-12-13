@@ -1,0 +1,44 @@
+{
+  "resources": {
+    "results": {
+      "products": [
+        {
+          "available": true,
+          "handle": "fresh3-sour-batch-kids-fresh-wort-kit-with-yeast-full-recipe-kit",
+          "id": 8095986614528,
+          "image": "https://cdn.shopify.com/s/files/1/0667/3019/7248/files/KB04513-Fresh3-SourBatchKids-SourAle_FreshWortKitV2.webp?v=1793165084",
+          "price": "51.85",
+          "title": "Fresh3 - Sour Batch Kids - Sour Ale (Fresh Wort Kit)",
+          "type": "WH=1:50.05",
+          "url": "/products/fresh3-sour-batch-kids-fresh-wort-kit-with-yeast-full-recipe-kit?_pos=1&_psq=sour+batch+kids&_psid=0d5997611&_ss=e",
+          "vendor": "KegLand",
+          "featured_image": {
+            "alt": "WIlly Wonka Inspired Sour Batch Kids Sour Ale Fresh Wort Kit by Fresh3",
+            "aspect_ratio": 1,
+            "height": 2048,
+            "url": "https://cdn.shopify.com/s/files/1/0667/3019/7248/files/KB04513-Fresh3-SourBatchKids-SourAle_FreshWortKitV2.webp?v=1793165084",
+            "width": 2048
+          }
+        },
+        {
+          "available": false,
+          "handle": "wild-brew-helveticus-pitch-bacteria-10g-lallemand",
+          "id": 8095889162496,
+          "image": "https://cdn.shopify.com/s/files/1/0667/3019/7248/files/lalbrew-wild-brew-helveticus-pitch-bacteria-10g-kegland_7c08ead2-e4c0-489a-a02f-2c2ea407f123.png?v=1687331892",
+          "price": "15.95",
+          "title": "LalBrew - Wild Brew - Helveticus Pitch Bacteria 10g",
+          "type": "",
+          "url": "/products/wild-brew-helveticus-pitch-bacteria-10g-lallemand?_pos=2&_psq=sour+batch+kids&_psid=0d5997611&_ss=e",
+          "vendor": "KegLand",
+          "featured_image": {
+            "alt": "LalBrew - Wild Brew - Helveticus Pitch Bacteria 10g - KegLand",
+            "aspect_ratio": 1,
+            "height": 400,
+            "url": "https://cdn.shopify.com/s/files/1/0667/3019/7248/files/lalbrew-wild-brew-helveticus-pitch-bacteria-10g-kegland_7c08ead2-e4c0-489a-a02f-2c2ea407f123.png?v=1687331892",
+            "width": 400
+          }
+        }
+      ]
+    }
+  }
+}

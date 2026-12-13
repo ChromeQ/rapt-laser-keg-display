@@ -1,0 +1,64 @@
+# The proxy that reaches Home Assistant and the taps from outside the house
+# (docs/web-app.md#away-from-home), over https with certificates for the home's
+# DuckDNS name.
+#
+# Caddy fills each {$NAME} from /opt/caddy/.env as it reads this file, so the
+# home's name, the taps' addresses and the login stay on the Pi (see
+# caddy.env.example). A name missing from .env is read as empty, so check what
+# Caddy makes of this file before starting it (pi/README.md).
+#
+# The taps have no login of their own: never forward a port straight to a tap.
+
+# The taps' login, checked here. Each tap's reverse_proxy takes it off the
+# request (header_up -Authorization), so the browser's login never goes on
+# to a tap, over plain http.
+(tap_auth) {
+	basic_auth {
+		{$DAVBAR_TAPS_LOGIN} {$DAVBAR_TAPS_PASSWORD_HASH}
+	}
+}
+
+# Home Assistant, with its own login
+{$DAVBAR_HOME_NAME}:2723 {
+	tls {
+		dns duckdns {env.DUCKDNS_API_TOKEN}
+	}
+
+	reverse_proxy 127.0.0.1:8123
+}
+
+# Tap 1 (remotePort 2724 in its profile)
+{$DAVBAR_HOME_NAME}:2724 {
+	import tap_auth
+	tls {
+		dns duckdns {env.DUCKDNS_API_TOKEN}
+	}
+
+	reverse_proxy {$DAVBAR_TAP1_ADDRESS} {
+		header_up -Authorization
+	}
+}
+
+# Tap 2 (remotePort 2725 in its profile)
+{$DAVBAR_HOME_NAME}:2725 {
+	import tap_auth
+	tls {
+		dns duckdns {env.DUCKDNS_API_TOKEN}
+	}
+
+	reverse_proxy {$DAVBAR_TAP2_ADDRESS} {
+		header_up -Authorization
+	}
+}
+
+# Tap 3 (remotePort 2726 in its profile)
+{$DAVBAR_HOME_NAME}:2726 {
+	import tap_auth
+	tls {
+		dns duckdns {env.DUCKDNS_API_TOKEN}
+	}
+
+	reverse_proxy {$DAVBAR_TAP3_ADDRESS} {
+		header_up -Authorization
+	}
+}

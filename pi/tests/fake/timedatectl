@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# A pretend timedatectl for pi/tests/run.sh
+printf 'timedatectl %s\n' "$*" >> "$STATE/log"
+case "$1 ${2-}" in
+  "show --property=Timezone") cat "$STATE/tz" ;;
+  "show --property=NTP") cat "$STATE/ntp" ;;
+  "set-timezone "*) echo "$2" > "$STATE/tz" ;;
+  "set-ntp "*) echo yes > "$STATE/ntp" ;;
+  *) exit 1 ;;
+esac

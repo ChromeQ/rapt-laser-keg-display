@@ -1,0 +1,35 @@
+{
+  "name": "@chromeq/davbar-spectra6",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The Spectra6 display converter for the DavBar Keg Display project",
+  "main": "src/index.js",
+  "type": "module",
+  "author": "ChromeQ",
+  "scripts": {
+    "compile": "tsc --noEmit",
+    "convert": "tsx src/cli.ts",
+    "lint": "eslint .",
+    "lint:fix": "eslint --fix .",
+    "test": "vitest",
+    "outdated": "pnpm outdated -r --filter \"$npm_package_name*\" || true"
+  },
+  "dependencies": {
+    "sharp": "catalog:"
+  },
+  "devDependencies": {
+    "@eslint/js": "catalog:",
+    "@tsconfig/node26": "catalog:",
+    "@types/node": "catalog:",
+    "@typescript/native": "catalog:typescript",
+    "eslint": "catalog:",
+    "eslint-config-prettier": "catalog:",
+    "eslint-plugin-prettier": "catalog:",
+    "globals": "catalog:",
+    "prettier": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:typescript",
+    "typescript-eslint": "catalog:",
+    "vitest": "catalog:"
+  }
+}
